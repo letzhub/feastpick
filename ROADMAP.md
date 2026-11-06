@@ -29,11 +29,16 @@ Per-event palettes so the board matches the occasion.
 - Random title + Shuffle
 - Default date: today
 
+## Shipped in 1.3.0
+
+- Optional join PIN / gate, with Show before save
+- Dish idea library ("Need ideas?")
+- PIN attempt limit, write rate limit, security headers
+
 ## Ideas (not started)
 
 - Edit dietary badges after an item is added
 - Vote deadline / lock board
-- Optional PIN or simple rate limits for public hosts
 - Custom theme colours (beyond presets)
 - Export CSV of bring list
 

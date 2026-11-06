@@ -29,9 +29,9 @@ FeastPick is designed for **trusted groups** (family, friends). Identity is a
 first name stored in the browser. For internet-facing installs you should add:
 
 - TLS termination
-- Rate limiting / bot protection
-- Optional access control (VPN, reverse-proxy auth, or an event PIN - not built-in yet)
 - Regular backups of the SQLite volume
 
-Do not treat board links as secret authentication by themselves if the threat
+Event PIN shipped in 1.3.0. It is optional. When set, the board hides dishes until the PIN is entered. The PIN is hashed (scrypt) and is not returned by the API. A short-lived gate token is kept in the browser session only. Wrong PIN attempts are limited. This is a family gate, not a full account system.
+
+Do not treat an open board link as secret authentication if the threat
 model includes hostile actors.

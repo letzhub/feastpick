@@ -783,3 +783,34 @@ html[data-theme] body {
   }
   a { color: inherit; text-decoration: none; }
 }
+
+.pin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.pin-form input {
+  max-width: 220px;
+}
+.idea-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.65rem 0 0.2rem;
+}
+.idea-chip {
+  display: grid;
+  text-align: left;
+  gap: 0.1rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  font: inherit;
+}
+.idea-chip strong { font-size: 0.92rem; }
+.idea-chip span { color: var(--ink-muted); font-size: 0.78rem; }
+.idea-chip:hover { border-color: var(--accent); }
+.btn-ideas { margin-top: 0.45rem; }

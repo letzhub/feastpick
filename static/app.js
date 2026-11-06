@@ -1,6 +1,7 @@
 /* FeastPick SPA */
 (function () {
   const NAME_KEY = 'feastpick_name'
+  let gateToken = ''
   const app = document.getElementById('app')
   const toastEl = document.getElementById('toast')
   let toastTimer = null
@@ -258,9 +259,23 @@
     app.innerHTML = `<div class="card"><h2>Not found</h2><p class="desc"><a href="/">Back home</a></p></div>`
   }
 
+  function gateKey (id) {
+    return 'feastpick_gate:' + id
+  }
+  function rememberGate (id, token) {
+    if (!id || !token) return
+    gateToken = token
+    try { sessionStorage.setItem(gateKey(id), token) } catch { /* private mode */ }
+  }
+  function recallGate (id) {
+    try { return sessionStorage.getItem(gateKey(id)) || '' } catch { return '' }
+  }
+
   async function api (path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    if (gateToken) headers['X-Feast-Gate'] = gateToken
     const res = await fetch(path, {
-      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      headers,
       ...opts
     })
     let data = null
@@ -407,6 +422,14 @@
             <p class="desc" style="margin-bottom:0.5rem">Pick a seasonal look for this feast. Theme is set at creation and cannot be changed later.</p>
             ${themePickerHtml('classic')}
           </div>
+          <div class="field">
+            <label>Join PIN (optional)</label>
+            <div class="title-row">
+              <input id="feast-pin" name="pin" type="password" inputmode="text" autocomplete="new-password" minlength="4" maxlength="12" placeholder="Leave empty for an open board" />
+              <button type="button" class="btn btn-ghost btn-sm" id="toggle-pin" aria-pressed="false">Show</button>
+            </div>
+            <p class="desc">4 to 12 letters or digits. Use Show to check it before you save. Guests need it before they can see the dishes. Share it separately from the link.</p>
+          </div>
           <label>Categories</label>
           <div id="cat-list"></div>
           <button type="button" class="btn btn-ghost btn-sm" id="add-cat">+ Category</button>
@@ -462,6 +485,16 @@
         input.select()
       }
     })
+    document.getElementById('toggle-pin')?.addEventListener('click', () => {
+      const input = document.getElementById('feast-pin')
+      const btn = document.getElementById('toggle-pin')
+      if (!input || !btn) return
+      const show = input.type === 'password'
+      input.type = show ? 'text' : 'password'
+      btn.textContent = show ? 'Hide' : 'Show'
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false')
+      input.focus()
+    })
 
     document.getElementById('create-form').onsubmit = async (e) => {
       e.preventDefault()
@@ -474,6 +507,7 @@
       if (!categories.length) { toast('Add a category', true); return }
       const theme = app.querySelector('.theme-value')?.value || 'classic'
       try {
+        const pin = String(fd.get('pin') || '').trim()
         const ev = await api('/api/events', {
           method: 'POST',
           body: JSON.stringify({
@@ -481,9 +515,11 @@
             event_date: fd.get('date'),
             max_votes: Number(fd.get('max_votes')),
             theme,
-            categories
+            categories,
+            pin
           })
         })
+        if (ev.gate_token) rememberGate(ev.id, ev.gate_token)
         location.href = `/e/${ev.slug}`
       } catch (err) {
         toast(err.message || 'Could not create', true)
@@ -594,6 +630,8 @@
                 <input class="new-opt" maxlength="120" placeholder="Add a choice…" />
                 <button type="button" class="btn btn-primary btn-sm btn-add-opt" data-cat="${esc(cat.id)}">Add</button>
               </div>
+              <button type="button" class="btn btn-ghost btn-sm btn-ideas" data-cat-name="${esc(cat.name)}">Need ideas?</button>
+              <div class="idea-list" hidden></div>
               <label style="margin-top:0.55rem">Badges (optional)</label>
               ${tagPickerHtml([], 'new-opt-tags')}
             </div>
@@ -721,6 +759,39 @@
       } catch (err) { toast(err.message, true) }
     })
 
+    app.querySelectorAll('.btn-ideas').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const box = btn.parentElement.querySelector('.idea-list')
+        if (!box) return
+        if (!box.hidden && box.childElementCount) {
+          box.hidden = true
+          return
+        }
+        try {
+          const data = await api('/api/ideas?category=' + encodeURIComponent(btn.dataset.catName || ''))
+          box.hidden = false
+          box.innerHTML = (data.ideas || []).map(idea => `
+            <button type="button" class="idea-chip" data-name="${esc(idea.name)}" data-tags="${esc((idea.tags || []).join(','))}">
+              <strong>${esc(idea.name)}</strong>
+              <span>${esc(idea.note || '')}</span>
+            </button>
+          `).join('') || '<p class="meta">No ideas for this category yet.</p>'
+          box.querySelectorAll('.idea-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+              const card = btn.closest('.card')
+              const input = card.querySelector('.new-opt')
+              if (input) input.value = chip.dataset.name || ''
+              const tags = new Set((chip.dataset.tags || '').split(',').filter(Boolean))
+              card.querySelectorAll('.new-opt-tags .tag-pick').forEach(t => {
+                t.classList.toggle('selected', tags.has(t.dataset.tag))
+              })
+              toast('Idea ready. Tap Add.')
+            })
+          })
+        } catch (err) { toast(err.message, true) }
+      })
+    })
+
     app.querySelectorAll('.btn-add-opt').forEach(btn => {
       btn.addEventListener('click', async () => {
         const catId = btn.dataset.cat
@@ -791,18 +862,69 @@
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
   }
 
+  function renderGate (event, slug) {
+    applyTheme(event.theme || 'classic')
+    document.title = `${event.title} · FeastPick`
+    currentEvent = event
+    app.innerHTML = `
+      ${topbar(`<a class="btn btn-ghost btn-sm" href="/">Home</a>`)}
+      <section class="hero">
+        <h1>${esc(event.title)}</h1>
+        <p class="meta">${esc(formatDate(event.event_date))}</p>
+        <p class="lead">This board is private. Enter the PIN to see the dishes.</p>
+        <form id="pin-form" class="pin-form">
+          <input id="pin-input" type="password" autocomplete="current-password" maxlength="12" placeholder="PIN" required />
+          <button class="btn btn-primary" type="submit">Unlock</button>
+        </form>
+      </section>`
+    document.getElementById('pin-form').onsubmit = async (e) => {
+      e.preventDefault()
+      const pin = document.getElementById('pin-input').value
+      try {
+        const ev = await api(`/api/events/${encodeURIComponent(slug)}/unlock`, {
+          method: 'POST',
+          body: JSON.stringify({ pin })
+        })
+        if (ev.gate_token) rememberGate(ev.id, ev.gate_token)
+        lastJson = JSON.stringify(ev)
+        renderEventView(ev, getName())
+        toast('Board unlocked')
+      } catch (err) {
+        toast(err.message || 'Wrong PIN', true)
+      }
+    }
+  }
+
+  function showBoard (ev, slug) {
+    if (ev.locked) renderGate(ev, slug)
+    else renderEventView(ev, getName())
+  }
+
   async function renderEvent (slug) {
     app.innerHTML = `${topbar()}<p class="meta">Loading board…</p>`
     await loadMeta()
+    gateToken = ''
     try {
-      const ev = await api(`/api/events/${encodeURIComponent(slug)}`)
+      let ev = await api(`/api/events/${encodeURIComponent(slug)}`)
+      if (ev.locked) {
+        const saved = recallGate(ev.id)
+        if (saved) {
+          gateToken = saved
+          ev = await api(`/api/events/${encodeURIComponent(slug)}`)
+        }
+      }
       lastJson = JSON.stringify(ev)
-      renderEventView(ev, getName())
+      showBoard(ev, slug)
       stopPoll()
       pollTimer = setInterval(async () => {
         if (document.visibilityState === 'hidden') return
         try {
           const fresh = await api(`/api/events/${encodeURIComponent(slug)}`)
+          if (fresh.locked) {
+            gateToken = ''
+            showBoard(fresh, slug)
+            return
+          }
           const j = JSON.stringify(fresh)
           if (j !== lastJson) {
             lastJson = j

@@ -8,11 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Optional event PIN / join gate
-- Rate limiting for public deployments
 - Edit dietary badges after an option is created
 - Custom colours beyond preset themes
 - CSV export of bring list
+
+## [1.3.0] - 2026-11-06
+
+### Added
+- Optional join PIN. Dishes stay hidden until the PIN is entered. The PIN is stored as a hash, not in plain text.
+- Show / Hide on the PIN field so you can check it before saving.
+- Dish idea library: "Need ideas?" on a category fills a suggestion you can edit before adding.
+- Write rate limit and PIN attempt limit.
+- Security headers on every response. API responses are not cached.
 
 ## [1.2.1] - 2026-11-06
 
@@ -64,7 +71,8 @@ First public open-source release.
 - Docker Compose + GHCR image packaging
 - MIT license
 
-[Unreleased]: https://github.com/letzhub/feastpick/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/letzhub/feastpick/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/letzhub/feastpick/releases/tag/v1.3.0
 [1.2.1]: https://github.com/letzhub/feastpick/releases/tag/v1.2.1
 [1.2.0]: https://github.com/letzhub/feastpick/releases/tag/v1.2.0
 [1.1.0]: https://github.com/letzhub/feastpick/releases/tag/v1.1.0

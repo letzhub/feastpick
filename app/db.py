@@ -185,6 +185,7 @@ def init_db() -> None:
         _ensure_column(conn, "categories", "icon", "TEXT NOT NULL DEFAULT '🍽️'")
         _ensure_column(conn, "options", "tags", "TEXT NOT NULL DEFAULT '[]'")
         _ensure_column(conn, "events", "theme", f"TEXT NOT NULL DEFAULT '{DEFAULT_THEME}'")
+        _ensure_column(conn, "events", "pin_hash", "TEXT NOT NULL DEFAULT ''")
 
 
 def new_id() -> str:
@@ -252,6 +253,7 @@ def event_bundle(conn: sqlite3.Connection, event_id: str) -> dict[str, Any] | No
             }
         )
     theme = normalize_theme(ev["theme"] if "theme" in ev.keys() else DEFAULT_THEME)
+    pin_hash = (ev["pin_hash"] if "pin_hash" in ev.keys() else "") or ""
     return {
         "id": ev["id"],
         "slug": ev["slug"],
@@ -259,8 +261,26 @@ def event_bundle(conn: sqlite3.Connection, event_id: str) -> dict[str, Any] | No
         "event_date": ev["event_date"],
         "max_votes": ev["max_votes"],
         "theme": theme,
+        "pin_required": bool(pin_hash),
+        "locked": False,
         "created_at": ev["created_at"],
         "categories": out_cats,
+    }
+
+
+def locked_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Public view when a PIN is set and the caller has not unlocked."""
+    return {
+        "id": bundle["id"],
+        "slug": bundle["slug"],
+        "title": bundle["title"],
+        "event_date": bundle["event_date"],
+        "max_votes": bundle["max_votes"],
+        "theme": bundle["theme"],
+        "pin_required": True,
+        "locked": True,
+        "created_at": bundle.get("created_at"),
+        "categories": [],
     }
 
 

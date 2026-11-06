@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom colours beyond preset themes
 - CSV export of bring list
 
+## [1.2.1] - 2026-11-06
+
+### Changed
+- Dependencies updated to current PyPI: FastAPI 0.162.0, uvicorn 0.54.0, pydantic 2.14.3
+- Base image refreshed to the current `python:3.13-alpine`
+- GitHub Actions updated: checkout v7, Buildx v4, login v4, metadata v6, build-push v7, gh-release v3
+
 ## [1.2.0] - 2026-09-27
 
 ### Added
@@ -57,7 +64,8 @@ First public open-source release.
 - Docker Compose + GHCR image packaging
 - MIT license
 
-[Unreleased]: https://github.com/letzhub/feastpick/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/letzhub/feastpick/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/letzhub/feastpick/releases/tag/v1.2.1
 [1.2.0]: https://github.com/letzhub/feastpick/releases/tag/v1.2.0
 [1.1.0]: https://github.com/letzhub/feastpick/releases/tag/v1.1.0
 [1.0.0]: https://github.com/letzhub/feastpick/releases/tag/v1.0.0

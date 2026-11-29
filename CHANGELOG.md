@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom colours beyond preset themes
 - CSV export of bring list
 
+## [1.3.1] - 2026-11-29
+
+### Fixed
+- Notification popup no longer leaves an empty pill visible at the bottom of the page. It now slides fully off screen, is hidden from pointer events, and clears its text after use.
+
+### Changed
+- Dependencies updated to current PyPI: FastAPI 0.165.0, uvicorn 0.55.0, pydantic 2.14.4
+
 ## [1.3.0] - 2026-11-06
 
 ### Added
@@ -71,7 +79,8 @@ First public open-source release.
 - Docker Compose + GHCR image packaging
 - MIT license
 
-[Unreleased]: https://github.com/letzhub/feastpick/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/letzhub/feastpick/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/letzhub/feastpick/releases/tag/v1.3.1
 [1.3.0]: https://github.com/letzhub/feastpick/releases/tag/v1.3.0
 [1.2.1]: https://github.com/letzhub/feastpick/releases/tag/v1.2.1
 [1.2.0]: https://github.com/letzhub/feastpick/releases/tag/v1.2.0

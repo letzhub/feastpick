@@ -153,7 +153,13 @@
     toastEl.classList.toggle('err', !!isErr)
     toastEl.classList.add('show')
     clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800)
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show')
+      // clear after the slide-out so no stale text sits in the DOM
+      setTimeout(() => {
+        if (!toastEl.classList.contains('show')) toastEl.textContent = ''
+      }, 300)
+    }, 2800)
   }
 
   function getName () {
